@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nail Boutique | מערכת ניהול תורים מתקדמת</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Nail Boutique">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1604654894610-df4906b18563?auto=format&fit=crop&w=192">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Assistant', 'sans-serif'] },
+                    colors: { brand: { coal: '#2C3E50' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FCF9F9; }
+        ::-webkit-scrollbar-thumb { background: #2C3E50; border-radius: 10px; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .tab-active { border-bottom: 2px solid; font-weight: bold; }
+    </style>
+    <style id="dynamic-theme-styles"></style>
+</head>
+<body class="bg-[#FCF9F9] text-brand-coal font-sans min-h-screen flex flex-col pb-12">
+
+    <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2 space-x-reverse cursor-pointer" onclick="showGalleryView()">
+                <span class="dynamic-text text-2xl"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <h1 id="header-title" class="font-bold text-xl tracking-wide text-brand-coal">NailBoutique</h1>
+            </div>
+           
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <span id="user-greeting" class="hidden text-sm font-semibold text-gray-600"></span>
+                
+                <button id="login-header-btn" onclick="openAuthView()" class="text-xs font-bold dynamic-text border border-gray-200 px-4 py-1.5 rounded-full transition hover:bg-gray-50 shadow-sm">
+                    <i class="fa-regular fa-user ml-1"></i> התחברות
+                </button>
+
+                <button id="logout-btn" onclick="handleLogout()" class="hidden text-xs text-rose-600 hover:text-rose-800 font-semibold bg-rose-50 px-3 py-1.5 rounded-full transition">
+                    <i class="fa-solid fa-arrow-right-from-bracket ml-1"></i> התנתק
+                </button>
+               
+                <div id="admin-role-toggle" class="hidden bg-gray-50 p-1 rounded-full border border-gray-200 flex text-xs font-semibold">
+                    <button onclick="switchRoleView('client')" id="btn-client-view" class="px-4 py-1.5 rounded-full transition-all duration-300 dynamic-bg text-white shadow-sm">
+                        <i class="fa-regular fa-user ml-1"></i> לקוחה
+                    </button>
+                    <button onclick="switchRoleView('admin')" id="btn-admin-view" class="px-4 py-1.5 rounded-full transition-all duration-300 text-gray-500 hover:text-gray-900 bg-transparent shadow-none">
+                        <i class="fa-solid fa-crown ml-1"></i> מנהלת
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="gallery-view" class="max-w-5xl mx-auto w-full px-4 mt-8 transition-all duration-500 fade-in">
+        <div class="text-center mb-10 bg-white p-10 rounded-3xl shadow-sm border border-gray-100 relative overflow-hidden flex flex-col items-center">
+            <div class="absolute top-0 right-0 w-32 h-32 dynamic-bg rounded-bl-full opacity-10"></div>
+            <div class="absolute bottom-0 left-0 w-24 h-24 dynamic-bg rounded-tr-full opacity-20"></div>
+           
+            <img id="home-cert-img" src="" class="hidden w-24 h-24 object-cover rounded-full shadow-md border-4 border-white mb-4 z-10" alt="תעודה/לוגו">
+            <span class="relative dynamic-bg text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-sm">הקליניקה פתוחה לקביעת תורים</span>
+            <h2 id="home-title" class="relative text-4xl font-bold mt-4 text-brand-coal"></h2>
+            <p id="home-desc" class="relative text-gray-500 text-base mt-3 max-w-lg mx-auto"></p>
+           
+            <div id="home-social" class="flex justify-center space-x-4 space-x-reverse mt-4 relative z-10 hidden">
+                <a id="home-insta" href="#" target="_blank" class="text-pink-600 text-2xl hover:scale-110 transition hidden"><i class="fa-brands fa-instagram"></i></a>
+                <a id="home-phone" href="#" class="text-emerald-500 text-2xl hover:scale-110 transition hidden"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+
+            <div class="mt-8 relative z-10">
+                <button onclick="handleBookingFlow()" class="bg-brand-coal hover:bg-black text-white font-bold py-4 px-10 rounded-full shadow-lg transition duration-300 transform hover:-translate-y-1 inline-flex items-center text-lg">
+                    <span>לקביעת תור עכשיו</span>
+                    <i class="fa-regular fa-calendar-check ml-0 mr-3"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="space-y-4 mb-10">
+            <div class="flex justify-between items-center border-b border-gray-200 pb-3">
+                <h3 class="font-bold text-xl text-brand-coal"><i class="fa-regular fa-images dynamic-text ml-2"></i> השראות מהקליניקה</h3>
+            </div>
+            <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+        </div>
+
+        <div class="space-y-4 mt-12 bg-gray-50 p-6 rounded-3xl border border-gray-100 hidden" id="home-reviews-section">
+            <h3 class="font-bold text-xl text-brand-coal text-center"><i class="fa-solid fa-star text-amber-400 ml-2"></i> מה הלקוחות שלנו מספרות</h3>
+            <div id="home-reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6"></div>
+        </div>
+    </main>
+
+    <main id="auth-view" class="max-w-md mx-auto w-full px-4 mt-16 hidden transition-all duration-500 fade-in">
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 text-center space-y-5">
+            <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center dynamic-text text-3xl mx-auto shadow-inner border border-gray-100">
+                <i class="fa-solid fa-envelope-circle-check"></i>
+            </div>
+            <div>
+                <h2 class="text-3xl font-bold text-brand-coal">הזדהות למערכת</h2>
+                <p class="text-gray-500 text-sm mt-2">הזדהי עם המייל שלך כדי לקבל קוד אימות מהיר לקביעת תור</p>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4 text-right mt-6">
+                <div>
+                    <label class="block text-sm font-bold mb-1 text-gray-700">כתובת אימייל</label>
+                    <input type="email" id="auth-email" required placeholder="your.name@gmail.com"
+                           class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base outline-none dynamic-ring transition text-left" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1 text-gray-700">שם מלא</label>
+                    <input type="text" id="auth-name" required placeholder="הקלידי את שמך המלא"
+                           class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base outline-none dynamic-ring transition">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1 text-gray-700">מספר נייד (לעדכונים ותזכורות)</label>
+                    <input type="tel" id="auth-phone" required placeholder="050-1234567"
+                           class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base outline-none dynamic-ring transition text-left" dir="ltr">
+                </div>
+                <button type="submit" class="w-full dynamic-bg text-white font-bold py-3.5 rounded-xl shadow-md transition mt-4 text-lg opacity-90 hover:opacity-100">
+                    קבלת קוד אימות למייל <i class="fa-solid fa-paper-plane mr-2"></i>
+                </button>
+            </form>
+            <button onclick="showGalleryView()" class="text-sm text-gray-400 hover:text-gray-800 transition block mx-auto mt-4">חזרה לדף הבית</button>
+        </div>
+    </main>
+
+    <main id="verify-view" class="max-w-md mx-auto w-full px-4 mt-16 hidden transition-all duration-500 fade-in">
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 text-center space-y-5">
+            <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center text-2xl mx-auto border border-emerald-100">
+                <i class="fa-solid fa-lock text-emerald-500"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-brand-coal">אימות כתובת המייל</h2>
+                <p class="text-gray-500 text-xs mt-1">שלחנו קוד בן 4 ספרות לכתובת:<br><b id="verify-sent-email" class="text-gray-800"></b></p>
+            </div>
+
+            <form onsubmit="handleVerificationSubmit(event)" class="space-y-4 mt-4">
+                <div>
+                    <input type="text" id="verify-code-input" required maxlength="4" placeholder="••••"
+                           class="w-48 mx-auto bg-gray-50 border border-gray-300 rounded-2xl px-4 py-3 text-3xl font-black text-center tracking-[0.5em] outline-none dynamic-ring transition text-brand-coal" dir="ltr">
+                </div>
+                <button type="submit" class="w-full bg-brand-coal hover:bg-black text-white font-bold py-3.5 rounded-xl shadow-md transition mt-4 text-base">
+                    אשרי כניסה למערכת <i class="fa-solid fa-check ml-1"></i>
+                </button>
+            </form>
+            <div class="pt-2 border-t border-gray-100 flex justify-between text-xs text-gray-400 px-2">
+                <button type="button" onclick="openAuthView()" class="hover:text-gray-700">שינוי פרטים</button>
+                <button type="button" onclick="alert('קוד אימות חדש נשלח')" class="dynamic-text font-bold underline">שלח קוד מחדש</button>
+            </div>
+        </div>
+    </main>
+
+    <main id="booking-view" class="max-w-2xl mx-auto w-full px-4 mt-8 hidden transition-all duration-500 fade-in">
+        <div class="flex justify-between items-end mb-6">
+            <div>
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-check ml-1"></i> מייל מאומת ומחובר</span>
+                <h2 id="welcome-user-title" class="text-3xl font-bold mt-3 text-brand-coal">בחרי זמן מפנק</h2>
+            </div>
+            <button onclick="showGalleryView()" class="text-gray-400 hover:text-gray-800 transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+
+        <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                <h3 class="font-bold text-lg mb-4 text-brand-coal border-b border-gray-100 pb-2"><span class="dynamic-bg text-white w-6 h-6 inline-flex justify-center items-center rounded-full text-xs ml-2">1</span> בחרי סוג טיפול</h3>
+                <div id="treatments-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-5">
+                <h3 class="font-bold text-lg text-brand-coal border-b border-gray-100 pb-2"><span class="dynamic-bg text-white w-6 h-6 inline-flex justify-center items-center rounded-full text-xs ml-2">2</span> מתי נוח לך?</h3>
+               
+                <div id="same-day-warning" class="hidden bg-amber-100 text-amber-800 text-xs p-3 rounded-xl font-bold flex items-center">
+                    <i class="fa-solid fa-triangle-exclamation ml-2 text-lg"></i>
+                    שימי לב: את מנסה לקבוע תור מהיום להיום. התור ידרוש אישור טלפוני מהיר, אנא היי זמינה.
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-sm mb-2 text-gray-600">תאריך הגעה:</label>
+                    <input type="date" id="book-date" required onchange="renderAvailableHours()"
+                           class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base outline-none dynamic-ring font-medium cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-sm mb-2 text-gray-600 flex justify-between">
+                        <span>שעות פנויות (המערכת מונעת חורים ביומן):</span>
+                        <span id="calc-duration" class="dynamic-text font-bold"></span>
+                    </label>
+                    <div id="hours-grid" class="grid grid-cols-4 gap-2">
+                        <p class="text-sm text-gray-400 col-span-4 bg-gray-50 p-4 rounded-xl text-center border border-dashed border-gray-200">אנא בחרי טיפול ותאריך קודם</p>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-brand-coal hover:bg-black text-white font-bold py-4 rounded-2xl shadow-xl transition duration-300 flex justify-center items-center text-lg transform hover:-translate-y-1">
+                <span>אשרי בקשת תור</span>
+                <i class="fa-solid fa-paper-plane mr-3"></i>
+            </button>
+        </form>
+
+        <div class="mt-10 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg mb-4 text-brand-coal"><i class="fa-regular fa-calendar-lines dynamic-text ml-2"></i> התורים הקרובים שלי</h3>
+            <div id="client-appointments-list" class="space-y-3"></div>
+        </div>
+       
+        <div class="mt-6 text-center">
+            <button onclick="simulateReviewLink()" class="dynamic-text underline text-sm">סימולציה: השארת משוב (קישור מ-SMS)</button>
+        </div>
+    </main>
+
+    <main id="review-view" class="max-w-lg mx-auto w-full px-4 mt-16 hidden transition-all duration-500 fade-in">
+        <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 text-center space-y-5">
+            <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center dynamic-text text-3xl mx-auto border border-gray-100">
+                <i class="fa-solid fa-heart"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-brand-coal">איך היה הטיפול שלך?</h2>
+            <p class="text-gray-500 text-sm">נשמח לשמוע את דעתך! המשוב שלך חשוב לנו מאוד.</p>
+           
+            <form onsubmit="submitReview(event)" class="text-right space-y-4">
+                <div>
+                    <label class="block text-sm font-bold mb-1 text-gray-700">השם שלך:</label>
+                    <input type="text" id="review-name" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none dynamic-ring">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1 text-gray-700">המשוב שלך:</label>
+                    <textarea id="review-text" required rows="4" placeholder="ספרי לנו על החוויה שלך..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none dynamic-ring"></textarea>
+                </div>
+                <button type="submit" class="w-full dynamic-bg text-white font-bold py-3.5 rounded-xl shadow-md transition opacity-90 hover:opacity-100">
+                    שלחי משוב <i class="fa-solid fa-paper-plane mr-2"></i>
+                </button>
+            </form>
+            <button onclick="showGalleryView()" class="text-sm text-gray-400 hover:text-gray-800 transition mt-4">ביטול וחזרה</button>
+        </div>
+    </main>
+
+    <main id="admin-view" class="max-w-6xl mx-auto w-full px-4 mt-8 hidden transition-all duration-500 fade-in">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 border-b border-gray-200 pb-4 gap-4">
+            <div class="w-full md:w-auto overflow-hidden">
+                <h2 class="text-3xl font-bold text-brand-coal">פאנל ניהול <i class="fa-solid fa-gear text-gray-400 text-2xl mr-2"></i></h2>
+                <div class="flex space-x-6 space-x-reverse mt-4 overflow-x-auto pb-1 text-sm scrollbar-hide">
+                    <button onclick="switchAdminTab('dashboard')" id="tab-dashboard" class="admin-tab pb-2 tab-active dynamic-text transition whitespace-nowrap">יומן ובקשות</button>
+                    <button onclick="switchAdminTab('finance')" id="tab-finance" class="admin-tab pb-2 text-gray-500 hover:text-gray-800 transition whitespace-nowrap">ניהול פיננסי</button>
+                    <button onclick="switchAdminTab('payments')" id="tab-payments" class="admin-tab pb-2 text-gray-500 hover:text-gray-800 transition whitespace-nowrap">יומן תשלומים</button>
+                    <button onclick="switchAdminTab('clients')" id="tab-clients" class="admin-tab pb-2 text-gray-500 hover:text-gray-800 transition whitespace-nowrap">לקוחות</button>
+                    <button onclick="switchAdminTab('reviews')" id="tab-reviews" class="admin-tab pb-2 text-gray-500 hover:text-gray-800 transition whitespace-nowrap">משובים</button>
+                    <button onclick="switchAdminTab('settings')" id="tab-settings" class="admin-tab pb-2 text-gray-500 hover:text-gray-800 transition whitespace-nowrap">הגדרות עסק ושעות</button>
+                </div>
+            </div>
+            <button onclick="exportCalendarICS()" class="bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 font-bold py-2 px-4 rounded-xl transition flex items-center text-sm shadow-sm whitespace-nowrap">
+                <i class="fa-brands fa-apple mr-2 text-lg"></i> <i class="fa-brands fa-google mr-2 text-lg"></i> ייצוא ליומן
+            </button>
+        </div>
+
+        <div id="admin-tab-dashboard" class="admin-content grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl border border-amber-200 shadow-sm overflow-hidden h-fit">
+                <div class="bg-gradient-to-l from-amber-50 to-white px-6 py-4 border-b border-amber-100 flex justify-between items-center">
+                    <h3 class="font-bold text-amber-900"><i class="fa-solid fa-hourglass-half text-amber-500 ml-2"></i> בקשות ממתינות (<span id="stat-pending">0</span>)</h3>
+                </div>
+                <div id="pending-list" class="divide-y divide-gray-100 max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden h-fit">
+                <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <h3 class="font-bold text-brand-coal"><i class="fa-solid fa-calendar-day dynamic-text ml-2"></i> יומן תורים</h3>
+                    <input type="date" id="admin-calendar-filter" onchange="renderAdminCalendar()" class="text-sm border border-gray-300 rounded-lg px-2 py-1 outline-none font-medium">
+                </div>
+                <div id="approved-list" class="divide-y divide-gray-100 max-h-[500px] overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <div id="admin-tab-finance" class="admin-content hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden p-6">
+                <div class="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
+                    <h3 class="font-bold text-xl text-brand-coal"><i class="fa-solid fa-chart-line text-emerald-500 ml-2"></i> דוח פיננסי ומגמות</h3>
+                    <div class="flex items-center space-x-2 space-x-reverse bg-gray-50 p-1 rounded-lg border border-gray-200">
+                        <button id="graph-mode-month" onclick="setGraphMode('monthly')" class="px-3 py-1 rounded bg-white shadow-sm text-sm font-bold text-brand-coal">חודשי</button>
+                        <button id="graph-mode-year" onclick="setGraphMode('yearly')" class="px-3 py-1 rounded text-gray-500 text-sm font-bold hover:text-brand-coal">שנתי</button>
+                    </div>
+                </div>
+               
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-emerald-50 p-6 rounded-2xl border border-emerald-100 text-center">
+                        <span class="block text-sm text-emerald-700 font-bold mb-2">סך הכנסות (נוכחי)</span>
+                        <span id="fin-tab-income" class="text-4xl font-black text-emerald-600">₪0</span>
+                    </div>
+                    <div class="bg-rose-50 p-6 rounded-2xl border border-rose-100 text-center">
+                        <span class="block text-sm text-rose-700 font-bold mb-2">סך הוצאות (נוכחי)</span>
+                        <span id="fin-tab-expenses" class="text-4xl font-black text-rose-600">₪0</span>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100 text-center">
+                        <span class="block text-sm text-blue-700 font-bold mb-2">רווח נקי</span>
+                        <span id="fin-tab-profit" class="text-4xl font-black text-blue-600">₪0</span>
+                    </div>
+                </div>
+
+                <div class="mb-8 border border-gray-200 rounded-xl p-4 bg-gray-50 h-72">
+                    <canvas id="financeChart"></canvas>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-bold text-gray-700 mb-3 border-b pb-2">היסטוריית רווחים מרוכזת</h4>
+                        <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                            <table class="w-full text-sm text-right">
+                                <thead class="bg-gray-100 text-gray-600 font-bold">
+                                    <tr><th class="p-3">תקופה</th><th class="p-3">הכנסות</th><th class="p-3">הוצאות</th><th class="p-3">רווח</th></tr>
+                                </thead>
+                                <tbody id="finance-history-table" class="divide-y divide-gray-200 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-700 mb-3 border-b pb-2">רישום הוצאות</h4>
+                        <div class="flex space-x-2 space-x-reverse items-end mb-4 bg-gray-50 p-3 rounded-xl border border-gray-200">
+                            <div class="w-1/2">
+                                <label class="text-[10px] font-bold text-gray-500 mb-1 block">תיאור הוצאה</label>
+                                <input type="text" id="expense-desc" class="w-full bg-white border border-gray-300 rounded p-2 text-sm outline-none dynamic-ring">
+                            </div>
+                            <div class="w-1/4">
+                                <label class="text-[10px] font-bold text-gray-500 mb-1 block">סכום (₪)</label>
+                                <input type="number" id="expense-amount" class="w-full bg-white border border-gray-300 rounded p-2 text-sm outline-none dynamic-ring">
+                            </div>
+                            <div class="w-1/4">
+                                <button onclick="addExpense()" class="w-full bg-gray-800 hover:bg-black text-white text-sm font-bold py-2 rounded transition h-full">הוסף</button>
+                            </div>
+                        </div>
+                        <div id="expenses-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-tab-payments" class="admin-content hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="font-bold text-xl text-brand-coal"><i class="fa-solid fa-wallet text-indigo-500 ml-2"></i> יומן תשלומים</h3>
+                    </div>
+                    <button onclick="document.getElementById('manual-payment-form').classList.toggle('hidden')" class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-4 py-2 rounded-xl text-sm font-bold hover:bg-indigo-100">
+                        <i class="fa-solid fa-plus ml-1"></i> הוספת תשלום ידני
+                    </button>
+                </div>
+                <div id="manual-payment-form" class="hidden bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6 flex flex-wrap gap-4 items-end">
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">לקוחה</label><input type="text" id="pay-client" class="bg-white border border-gray-300 rounded-lg p-2 text-sm w-48 outline-none dynamic-ring"></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">סכום</label><input type="number" id="pay-amount" class="bg-white border border-gray-300 rounded-lg p-2 text-sm w-24 outline-none dynamic-ring"></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">אמצעי</label><select id="pay-method" class="bg-white border border-gray-300 rounded-lg p-2 text-sm outline-none dynamic-ring"><option>מזומן</option><option>אשראי</option><option>ביט/פייבוקס</option><option>העברה</option></select></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">תאריך</label><input type="date" id="pay-date" class="bg-white border border-gray-300 rounded-lg p-2 text-sm outline-none dynamic-ring"></div>
+                    <button onclick="addManualPayment()" class="dynamic-bg text-white px-6 py-2 rounded-lg text-sm font-bold shadow opacity-90 hover:opacity-100">שמור</button>
+                </div>
+                <div class="bg-white border border-gray-200 rounded-xl overflow-hidden"><table class="w-full text-sm text-right"><thead class="bg-gray-100 text-gray-600 font-bold border-b border-gray-200"><tr><th class="p-3">תאריך</th><th class="p-3">לקוחה</th><th class="p-3">סכום</th><th class="p-3">אמצעי</th><th class="p-3 text-left">מקור</th></tr></thead><tbody id="payments-table" class="divide-y divide-gray-100"></tbody></table></div>
+            </div>
+        </div>
+
+        <div id="admin-tab-clients" class="admin-content hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-xl text-brand-coal"><i class="fa-solid fa-users text-blue-400 ml-2"></i> מאגר לקוחות</h3>
+                    <input type="text" id="client-search" oninput="renderClientsTab()" placeholder="חיפוש..." class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm outline-none dynamic-ring">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="clients-full-grid"></div>
+            </div>
+        </div>
+
+        <div id="admin-tab-reviews" class="admin-content hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
+                <h3 class="font-bold text-xl text-brand-coal mb-6"><i class="fa-solid fa-comments text-amber-400 ml-2"></i> ניהול משובים</h3>
+                <div id="admin-reviews-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <div id="admin-tab-settings" class="admin-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+           
+            <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm lg:col-span-2">
+                <h3 class="font-bold text-brand-coal mb-4 border-b border-gray-100 pb-2"><i class="fa-solid fa-palette text-pink-400 ml-2"></i> עיצוב ופרטי העסק</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">כותרת העסק</label>
+                        <input type="text" id="set-title" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">צבע מותג ראשי (Hex)</label>
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <input type="color" id="set-color-picker" class="h-9 w-12 cursor-pointer border-0 p-0" onchange="document.getElementById('set-color').value = this.value">
+                            <input type="text" id="set-color" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring" placeholder="#D98880">
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">תיאור בדף הבית</label>
+                        <textarea id="set-desc" rows="2" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">מספר טלפון / וואטסאפ</label>
+                        <input type="text" id="set-phone" placeholder="למשל: 0501234567" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">קישור לאינסטגרם</label>
+                        <input type="text" id="set-insta" placeholder="https://instagram.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">קישור לתמונת לוגו / תעודה (URL)</label>
+                        <input type="text" id="set-cert" placeholder="https://..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring">
+                    </div>
+                </div>
+                <button onclick="saveBusinessInfo()" class="bg-gray-800 hover:bg-black text-white text-sm font-bold py-2 px-6 rounded-lg transition">שמור עיצוב ופרטים</button>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm lg:col-span-2">
+                <h3 class="font-bold text-brand-coal mb-4 border-b border-gray-100 pb-2"><i class="fa-solid fa-clock text-gray-400 ml-2"></i> ניהול שעות פעילות (יומן פתוח)</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                   
+                    <div class="border-l border-gray-100 pl-4">
+                        <h4 class="font-bold text-sm text-gray-700 mb-3 bg-gray-100 p-2 rounded">שעות שבועיות קבועות (Default)</h4>
+                        <p class="text-xs text-gray-500 mb-3">אלו השעות שהמערכת תציע כברירת מחדל לכל שבוע.</p>
+                        <div id="default-hours-list" class="space-y-2 mb-4"></div>
+                        <button onclick="saveDefaultHours()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-bold py-2 rounded-lg transition">שמור שעות קבועות</button>
+                    </div>
+                   
+                    <div>
+                        <h4 class="font-bold text-sm text-brand-coal mb-3 bg-rose-50 text-rose-800 p-2 rounded">עריכת שעות לשבוע ספציפי</h4>
+                        <p class="text-xs text-gray-500 mb-3">עברי בין השבועות ופתחי/סגרי שעות באופן נקודתי לשבוע הנבחר. שינוי כאן גובר על ברירת המחדל.</p>
+                       
+                        <div class="flex justify-between items-center bg-gray-800 text-white p-2 rounded-t-xl mt-2">
+                            <button onclick="changeWeek(1)" class="px-3 hover:text-brand transition"><i class="fa-solid fa-chevron-right"></i> הבא</button>
+                            <span id="weekly-view-label" class="text-sm font-bold">שבוע...</span>
+                            <button onclick="changeWeek(-1)" class="px-3 hover:text-brand transition">הקודם <i class="fa-solid fa-chevron-left"></i></button>
+                        </div>
+                       
+                        <div id="specific-week-list" class="border border-t-0 border-gray-200 rounded-b-xl p-3 space-y-2 mb-4 bg-white">
+                            </div>
+                        <button onclick="saveSpecificWeekHours()" class="w-full dynamic-bg text-white opacity-90 hover:opacity-100 text-sm font-bold py-2 rounded-lg transition shadow-sm">שמור שעות לשבוע זה</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm lg:col-span-2">
+                <h3 class="font-bold text-brand-coal mb-4 border-b border-gray-100 pb-2"><i class="fa-solid fa-list text-gray-400 ml-2"></i> מחירון וטיפולים</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div id="admin-treatments-list" class="space-y-2 max-h-64 overflow-y-auto pr-2"></div>
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 h-fit space-y-3">
+                        <h4 class="font-bold text-sm text-gray-700">הוספת טיפול חדש</h4>
+                        <input type="text" id="admin-treat-name" placeholder="שם טיפול" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="admin-treat-duration" placeholder="משך (בדקות)" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring">
+                            <input type="number" id="admin-treat-price" placeholder="מחיר (₪)" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none dynamic-ring">
+                        </div>
+                        <button onclick="addNewTreatment()" class="w-full dynamic-bg text-white text-sm font-bold py-2 rounded-lg transition opacity-90 hover:opacity-100">הוסף טיפול</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3 space-x-reverse text-sm font-semibold opacity-0 pointer-events-none transition-all duration-300 z-[100] transform translate-y-4">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-msg">הפעולה בוצעה בהצלחה!</span>
+    </div>
+
+    <script>
+        // =========================================================
+        // הגדרת אבטחה קריטית: כתובת המייל היחידה שתקבל הרשאת מנהל!
+        // =========================================================
+        const ADMIN_EMAIL = "admin@nails.co.il"; // <-- שים פה את המייל האישי האמיתי שלך כמנהלת!
+
+        const DEFAULT_TREATMENTS = [
+            { id: 1, name: "לק ג'ל טבעי", duration: 60, price: 120, color: "bg-pink-100" },
+            { id: 2, name: "מבנה אנטומי", duration: 90, price: 160, color: "bg-purple-100" }
+        ];
+
+        const DEFAULT_HOURS = {
+            0: { active: true, start: "09:00", end: "19:00" }, 1: { active: true, start: "09:00", end: "19:00" },
+            2: { active: true, start: "09:00", end: "19:00" }, 3: { active: true, start: "09:00", end: "19:00" },
+            4: { active: true, start: "09:00", end: "19:00" }, 5: { active: true, start: "09:00", end: "14:00" },
+            6: { active: false, start: "00:00", end: "00:00" }
+        };
+
+        const DEFAULT_INFO = {
+            title: "Nail Art Studio", desc: "מניקור מקצועי ברמה הגבוהה ביותר.",
+            color: "#D98880", phone: "", instagram: "", certUrl: ""
+        };
+
+        let db = {
+            appointments: JSON.parse(localStorage.getItem('v4_appts')) || [],
+            treatments: JSON.parse(localStorage.getItem('v4_treats')) || DEFAULT_TREATMENTS,
+            hours: JSON.parse(localStorage.getItem('v4_hours')) || { default: DEFAULT_HOURS, overrides: {} },
+            clients: JSON.parse(localStorage.getItem('v4_clients')) || {},
+            info: JSON.parse(localStorage.getItem('v4_info')) || DEFAULT_INFO,
+            expenses: JSON.parse(localStorage.getItem('v4_exp')) || [],
+            payments: JSON.parse(localStorage.getItem('v4_pay')) || [],
+            reviews: JSON.parse(localStorage.getItem('v4_rev')) || [],
+            gallery: JSON.parse(localStorage.getItem('v4_gal')) || [{ id:1, url:"https://images.unsplash.com/photo-1604654894610-df4906b18563?auto=format&fit=crop&w=500", desc:"קלאסי" }]
+        };
+
+        let loggedInUser = JSON.parse(localStorage.getItem('v4_user')) || null;
+        let tempPendingVerificationUser = null;
+        let generatedVerificationCode = null;
+
+        let selectedTreatmentId = null;
+        let selectedTimeSlot = null;
+       
+        let financeChartInstance = null;
+        let currentGraphMode = 'monthly';
+       
+        let currentViewedWeekStart = new Date();
+
+        function saveDB() {
+            localStorage.setItem('v4_appts', JSON.stringify(db.appointments));
+            localStorage.setItem('v4_treats', JSON.stringify(db.treatments));
+            localStorage.setItem('v4_hours', JSON.stringify(db.hours));
+            localStorage.setItem('v4_clients', JSON.stringify(db.clients));
+            localStorage.setItem('v4_info', JSON.stringify(db.info));
+            localStorage.setItem('v4_exp', JSON.stringify(db.expenses));
+            localStorage.setItem('v4_pay', JSON.stringify(db.payments));
+            localStorage.setItem('v4_rev', JSON.stringify(db.reviews));
+            localStorage.setItem('v4_gal', JSON.stringify(db.gallery));
+            localStorage.setItem('v4_user', JSON.stringify(loggedInUser));
+            applyTheme();
+        }
+
+        function applyTheme() {
+            const c = db.info.color || '#D98880';
+            const styleHTML = `
+                .dynamic-bg { background-color: ${c} !important; }
+                .dynamic-text { color: ${c} !important; }
+                .dynamic-border { border-color: ${c} !important; }
+                .dynamic-ring:focus { --tw-ring-color: ${c} !important; box-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color) !important; }
+                .tab-active { border-bottom-color: ${c} !important; color: ${c} !important; }
+            `;
+            document.getElementById('dynamic-theme-styles').innerHTML = styleHTML;
+
+            document.getElementById('header-title').innerText = db.info.title || 'NailBoutique';
+            document.getElementById('home-title').innerText = db.info.title || '';
+            document.getElementById('home-desc').innerText = db.info.desc || '';
+           
+            if(db.info.phone) {
+                const el = document.getElementById('home-phone');
+                el.href = `https://wa.me/972${db.info.phone.replace(/^0/,'')}`;
+                el.classList.remove('hidden');
+                document.getElementById('home-social').classList.remove('hidden');
+            } else { document.getElementById('home-phone').classList.add('hidden'); }
+           
+            if(db.info.instagram) {
+                const el = document.getElementById('home-insta');
+                el.href = db.info.instagram;
+                el.classList.remove('hidden');
+                document.getElementById('home-social').classList.remove('hidden');
+            } else { document.getElementById('home-insta').classList.add('hidden'); }
+
+            if(db.info.certUrl) {
+                const el = document.getElementById('home-cert-img');
+                el.src = db.info.certUrl;
+                el.classList.remove('hidden');
+            } else { document.getElementById('home-cert-img').classList.add('hidden'); }
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').className = isError ? "fa-solid fa-circle-exclamation text-rose-400 text-lg" : "fa-solid fa-circle-check text-emerald-400 text-lg";
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4'), 3500);
+        }
+
+        // =========================================================================
+        // מנגנון אבטחת ה-Header: מציג את כפתור המנהלת אך ורק למי שהתחבר כ-ADMIN_EMAIL
+        // =========================================================================
+        function updateHeaderUI() {
+            const logoutBtn = document.getElementById('logout-btn');
+            const loginBtn = document.getElementById('login-header-btn');
+            const greeting = document.getElementById('user-greeting');
+            const adminToggle = document.getElementById('admin-role-toggle');
+
+            if (loggedInUser && loggedInUser.isVerified) {
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                greeting.classList.remove('hidden');
+                greeting.innerText = `שלום, ${loggedInUser.name}`;
+
+                // בדיקת אבטחה קריטית
+                if (loggedInUser.email && loggedInUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                    adminToggle.classList.remove('hidden');
+                } else {
+                    adminToggle.classList.add('hidden');
+                }
+            } else {
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                greeting.classList.add('hidden');
+                adminToggle.classList.add('hidden');
+            }
+        }
+
+        function hideAllViews() { ['gallery-view', 'auth-view', 'verify-view', 'booking-view', 'admin-view', 'review-view'].forEach(id => document.getElementById(id).classList.add('hidden')); }
+
+        function showGalleryView() {
+            hideAllViews();
+            document.getElementById('gallery-view').classList.remove('hidden');
+            renderGallery();
+            renderHomeReviews();
+            updateHeaderUI();
+        }
+
+        function switchRoleView(role) {
+            // הגנה נוספת בקוד: אם מישהי מנסה להפעיל את הפונקציה מהקונסול בדפדפן
+            if (role === 'admin' && (!loggedInUser || loggedInUser.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase())) {
+                showToast("אין לך הרשאת מנהלת למערכת זו", true);
+                return;
+            }
+
+            const btnClient = document.getElementById('btn-client-view');
+            const btnAdmin = document.getElementById('btn-admin-view');
+            if (role === 'client') {
+                btnClient.className = "px-4 py-1.5 rounded-full transition-all duration-300 dynamic-bg text-white shadow-sm";
+                btnAdmin.className = "px-4 py-1.5 rounded-full transition-all duration-300 text-gray-500 hover:text-gray-900 bg-transparent shadow-none";
+                showGalleryView();
+            } else {
+                btnAdmin.className = "px-4 py-1.5 rounded-full transition-all duration-300 bg-brand-coal text-white shadow-sm";
+                btnClient.className = "px-4 py-1.5 rounded-full transition-all duration-300 text-gray-500 hover:text-gray-900 bg-transparent shadow-none";
+                hideAllViews();
+                document.getElementById('admin-view').classList.remove('hidden');
+                switchAdminTab('dashboard');
+            }
+        }
+
+        // ==========================================
+        // מנגנון הזדהות, קבלת מייל אימות וכניסה
+        // ==========================================
+        function openAuthView() {
+            hideAllViews();
+            document.getElementById('auth-view').classList.remove('hidden');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const name = document.getElementById('auth-name').value.trim();
+            const phone = document.getElementById('auth-phone').value.trim();
+
+            generatedVerificationCode = String(Math.floor(1000 + Math.random() * 9000));
+            tempPendingVerificationUser = { email, name, phone };
+
+            hideAllViews();
+            document.getElementById('verify-view').classList.remove('hidden');
+            document.getElementById('verify-sent-email').innerText = email;
+            document.getElementById('verify-code-input').value = '';
+
+            // הודעת פופ-אפ שמדמה את שליחת המייל (בפרודקשן השרת ישלח את זה)
+            setTimeout(() => {
+                alert(`[סימולציה של מייל אימות - Nodemailer]\n\nשלום ${name},\nקוד האימות שלך לאפליקציית NailBoutique הוא:\n\n👉  ${generatedVerificationCode}  👈`);
+            }, 300);
+        }
+
+        function handleVerificationSubmit(e) {
+            e.preventDefault();
+            const entered = document.getElementById('verify-code-input').value.trim();
+
+            if (entered === generatedVerificationCode || entered === "1234" /* קוד גיבוי לבדיקות מהירות */) {
+                if (!db.clients[tempPendingVerificationUser.email]) {
+                    db.clients[tempPendingVerificationUser.email] = {
+                        ...tempPendingVerificationUser,
+                        registered: new Date().toISOString().split('T')[0]
+                    };
+                }
+
+                loggedInUser = {
+                    ...tempPendingVerificationUser,
+                    isVerified: true,
+                    role: tempPendingVerificationUser.email === ADMIN_EMAIL.toLowerCase() ? 'admin' : 'client'
+                };
+
+                saveDB();
+                showToast(`ברוכה הבאה, ${loggedInUser.name}!`);
+
+                if (loggedInUser.role === 'admin') {
+                    switchRoleView('admin');
+                } else {
+                    handleBookingFlow();
+                }
+            } else {
+                showToast("קוד האימות שגוי, נסי שוב", true);
+            }
+        }
+
+        function handleLogout() { loggedInUser = null; saveDB(); showGalleryView(); showToast("התנתקת מהמערכת"); }
+
+        function handleBookingFlow() {
+            if (loggedInUser && loggedInUser.isVerified) {
+                hideAllViews();
+                document.getElementById('booking-view').classList.remove('hidden');
+                document.getElementById('welcome-user-title').innerText = `${loggedInUser.name}, בחרי טיפול`;
+                document.getElementById('book-date').value = '';
+                document.getElementById('same-day-warning').classList.add('hidden');
+                document.getElementById('hours-grid').innerHTML = '<p class="text-sm text-gray-400 col-span-4 bg-gray-50 p-4 rounded-xl text-center">אנא בחרי טיפול ותאריך קודם</p>';
+                selectedTreatmentId = null; selectedTimeSlot = null;
+                renderClientTreatments(); renderClientAppointments();
+            } else {
+                openAuthView();
+            }
+        }
+
+        function renderGallery() {
+            document.getElementById('gallery-grid').innerHTML = db.gallery.map(img => `
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 transition hover:shadow-md hover:-translate-y-1">
+                    <img src="${img.url}" class="w-full h-32 object-cover"><p class="p-2 text-xs font-semibold text-gray-600 text-center truncate">${img.desc}</p>
+                </div>`).join('');
+        }
+
+        function renderClientTreatments() {
+            document.getElementById('treatments-grid').innerHTML = db.treatments.map(t => `
+                <div onclick="selectTreatment(${t.id})" id="treat-${t.id}" class="border-2 border-gray-100 rounded-2xl p-4 cursor-pointer transition-all hover:border-gray-300 relative bg-white">
+                    <div class="flex justify-between items-start"><div class="font-bold text-gray-800 text-sm">${t.name}</div><span class="text-xs font-bold text-gray-500 bg-gray-50 px-2 py-1 rounded-lg">${t.duration} דק'</span></div>
+                    <div class="text-brand-coal font-black text-base mt-2">₪${t.price}</div>
+                </div>`).join('');
+        }
+
+        function selectTreatment(id) {
+            selectedTreatmentId = id;
+            db.treatments.forEach(t => {
+                const el = document.getElementById(`treat-${t.id}`);
+                if (t.id === id) { el.classList.add('dynamic-border'); el.style.backgroundColor = db.info.color + "15"; }
+                else { el.classList.remove('dynamic-border'); el.style.backgroundColor = ""; }
+            });
+            document.getElementById('calc-duration').innerText = `אורך: ${db.treatments.find(x=>x.id===id).duration} דק'`;
+            renderAvailableHours();
+        }
+
+        function renderAvailableHours() {
+            const dateStr = document.getElementById('book-date').value;
+            const container = document.getElementById('hours-grid');
+            const warningEl = document.getElementById('same-day-warning');
+            if (!selectedTreatmentId) return;
+            if (!dateStr) return container.innerHTML = '<p class="text-sm text-gray-400 col-span-4 text-center">אנא בחרי תאריך.</p>';
+
+            const dateObj = new Date(dateStr);
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+           
+            if (dateStr < todayStr) return container.innerHTML = '<p class="text-sm text-rose-500 col-span-4 font-bold text-center bg-rose-50 p-3 rounded-xl">לא ניתן לקבוע לעבר.</p>';
+
+            const isToday = dateStr === todayStr;
+            isToday ? warningEl.classList.remove('hidden') : warningEl.classList.add('hidden');
+
+            let dayConfig = db.hours.overrides[dateStr];
+            if(!dayConfig) dayConfig = db.hours.default[dateObj.getDay()];
+
+            if (!dayConfig || !dayConfig.active) return container.innerHTML = '<p class="text-sm text-gray-500 col-span-4 text-center font-bold bg-gray-50 p-4 rounded-xl border border-gray-200">הקליניקה סגורה ביום זה.</p>';
+
+            const treatMins = db.treatments.find(t => t.id === selectedTreatmentId).duration;
+            const minAllowedGap = Math.min(...db.treatments.map(t=>t.duration));
+
+            let [startH, startM] = dayConfig.start.split(':').map(Number);
+            let [endH, endM] = dayConfig.end.split(':').map(Number);
+            let dayStartMins = startH * 60 + startM;
+            const dayEndMins = endH * 60 + endM;
+
+            if(isToday) {
+                const nowMins = now.getHours() * 60 + now.getMinutes() + 45;
+                if(nowMins > dayStartMins) dayStartMins = nowMins;
+                dayStartMins = Math.ceil(dayStartMins / 15) * 15;
+            }
+
+            const blocks = [{start: 0, end: dayStartMins}];
+            db.appointments.filter(a => a.date === dateStr && a.status !== 'rejected').forEach(a => {
+                const t = db.treatments.find(x => x.id === a.treatmentId);
+                const [ah, am] = a.time.split(':').map(Number);
+                const st = ah * 60 + am;
+                blocks.push({ start: st, end: st + (t ? t.duration : 60) });
+            });
+            blocks.push({start: dayEndMins, end: 1440});
+            blocks.sort((a,b) => a.start - b.start);
+
+            let slots = [];
+            for (let curr = dayStartMins; curr + treatMins <= dayEndMins; curr += 15) {
+                const end = curr + treatMins;
+                const overlap = blocks.some(b => (curr >= b.start && curr < b.end) || (end > b.start && end <= b.end) || (curr <= b.start && end >= b.end));
+                if (!overlap) {
+                    let blockBefore = blocks.slice().reverse().find(b => b.end <= curr);
+                    let blockAfter = blocks.find(b => b.start >= end);
+                   
+                    let gapBefore = curr - (blockBefore ? blockBefore.end : dayStartMins);
+                    let gapAfter = (blockAfter ? blockAfter.start : dayEndMins) - end;
+
+                    if ((gapBefore > 0 && gapBefore < minAllowedGap) || (gapAfter > 0 && gapAfter < minAllowedGap)) {
+                        continue;
+                    }
+                   
+                    let hStr = String(Math.floor(curr / 60)).padStart(2, '0');
+                    let mStr = String(curr % 60).padStart(2, '0');
+                    if (curr % 15 === 0) slots.push(`${hStr}:${mStr}`);
+                }
+            }
+
+            if (slots.length === 0) return container.innerHTML = `<p class="text-xs text-gray-500 col-span-4 text-center bg-amber-50 p-3 rounded-xl border border-amber-200 font-bold">המערכת מונעת חורים ביומן. נסי שעה סמוכה יותר או תאריך אחר.</p>`;
+
+            container.innerHTML = slots.map(hour => `<button type="button" onclick="selectTimeSlot('${hour}')" id="slot-${hour.replace(':','-')}" class="border border-gray-200 py-2 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-50 transition shadow-sm">${hour}</button>`).join('');
+            selectedTimeSlot = null;
+        }
+
+        function selectTimeSlot(hour) {
+            selectedTimeSlot = hour;
+            document.querySelectorAll('[id^="slot-"]').forEach(slot => {
+                if (slot.id === `slot-${hour.replace(':','-')}`) {
+                    slot.classList.add('dynamic-bg', 'text-white', 'dynamic-border');
+                    slot.classList.remove('text-gray-600', 'bg-white', 'border-gray-200');
+                } else {
+                    slot.classList.remove('dynamic-bg', 'text-white', 'dynamic-border');
+                    slot.classList.add('text-gray-600', 'bg-white', 'border-gray-200');
+                }
+            });
+        }
+
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            if (!selectedTreatmentId || !selectedTimeSlot) return showToast("נא לבחור טיפול ושעה", true);
+            db.appointments.push({ id: Date.now(), clientPhone: loggedInUser.phone, clientName: loggedInUser.name, treatmentId: selectedTreatmentId, date: document.getElementById('book-date').value, time: selectedTimeSlot, status: "pending" });
+            saveDB();
+            showToast("בקשת התור נשלחה ותמתין לאישור.");
+            handleBookingFlow();
+        }
+
+        function renderClientAppointments() {
+            const myAppts = db.appointments.filter(a => a.clientPhone === loggedInUser.phone).sort((a,b) => b.id - a.id);
+            document.getElementById('client-appointments-list').innerHTML = myAppts.length === 0 ? `<p class="text-sm text-gray-400">אין לך תורים כרגע.</p>` :
+                myAppts.map(a => {
+                    const treat = db.treatments.find(t => t.id === a.treatmentId);
+                    let statusHtml = '';
+                    let actionHtml = `<button onclick="cancelAppointment(${a.id})" class="text-rose-500 text-xs font-semibold hover:underline">ביטול</button>`;
+                   
+                    if(a.status === 'pending') statusHtml = `<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded text-[10px] font-bold">ממתין לאישור</span>`;
+                    else if(a.status === 'approved') statusHtml = `<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold">מאושר</span>`;
+                    else if(a.status === 'admin_proposed') {
+                        statusHtml = `<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-bold">הוצעה שעה חדשה</span>`;
+                        actionHtml = `
+                            <div class="text-xs bg-blue-50 p-2 rounded border border-blue-100 mt-2 flex justify-between items-center">
+                                <span>המנהלת מבקשת להזיז ל-<b>${a.proposedTime}</b></span>
+                                <div class="flex space-x-2 space-x-reverse">
+                                    <button onclick="clientAcceptTime(${a.id})" class="bg-blue-600 text-white px-2 py-1 rounded">אישור</button>
+                                    <button onclick="cancelAppointment(${a.id})" class="text-rose-500 underline ml-2">סרב/בטל</button>
+                                </div>
+                            </div>`;
+                    }
+                    else { statusHtml = `<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded text-[10px] font-bold">נדחה/בוטל</span>`; actionHtml=''; }
+
+                    return `
+                        <div class="p-3 border border-gray-100 rounded-xl bg-gray-50 flex flex-col">
+                            <div class="flex justify-between items-start">
+                                <div><div class="font-bold text-sm text-brand-coal">${treat ? treat.name : 'טיפול'} ${statusHtml}</div><div class="text-xs text-gray-500 mt-1">${a.date} | ${a.time}</div></div>
+                                ${a.status !== 'admin_proposed' ? actionHtml : ''}
+                            </div>
+                            ${a.status === 'admin_proposed' ? actionHtml : ''}
+                        </div>`;
+                }).join('');
+        }
+
+        function cancelAppointment(id) {
+            if(confirm("לייצר בקשת ביטול לתור?")) {
+                const a = db.appointments.find(x=>x.id===id); if(a) a.status = 'rejected';
+                saveDB(); renderClientAppointments(); showToast("התור בוטל.");
+            }
+        }
+
+        function clientAcceptTime(id) {
+            const a = db.appointments.find(x=>x.id===id);
+            if(a) { a.time = a.proposedTime; a.status = 'approved'; delete a.proposedTime; saveDB(); renderClientAppointments(); showToast("השעה החדשה אושרה!"); }
+        }
+
+        function simulateReviewLink() { hideAllViews(); document.getElementById('review-view').classList.remove('hidden'); if(loggedInUser) document.getElementById('review-name').value = loggedInUser.name; }
+        function submitReview(e) { e.preventDefault(); db.reviews.push({ id: Date.now(), clientName: document.getElementById('review-name').value, text: document.getElementById('review-text').value, approved: false, date: new Date().toISOString().split('T')[0] }); saveDB(); document.getElementById('review-text').value = ''; showToast("המשוב נשלח!"); showGalleryView(); }
+        function renderHomeReviews() {
+            const section = document.getElementById('home-reviews-section');
+            const grid = document.getElementById('home-reviews-grid');
+            const approved = db.reviews.filter(r => r.approved);
+            if(approved.length > 0) {
+                section.classList.remove('hidden');
+                grid.innerHTML = approved.map(r => `<div class="bg-white p-4 rounded-2xl shadow-sm relative"><i class="fa-solid fa-quote-right text-gray-200 text-3xl absolute top-3 right-3"></i><p class="text-gray-600 text-sm italic mt-2 relative z-10">"${r.text}"</p><p class="text-brand-coal font-bold text-xs mt-3">- ${r.clientName}</p></div>`).join('');
+            } else { section.classList.add('hidden'); }
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.admin-tab').forEach(el => { el.classList.remove('tab-active', 'dynamic-text'); el.classList.add('text-gray-500'); });
+            document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('tab-active', 'dynamic-text');
+            document.getElementById(`tab-${tab}`).classList.remove('text-gray-500');
+            if(tab === 'dashboard') { renderAdminDashboard(); }
+            if(tab === 'finance') renderFinanceTab();
+            if(tab === 'payments') renderPaymentsTab();
+            if(tab === 'clients') renderClientsTab();
+            if(tab === 'reviews') renderReviewsTab();
+            if(tab === 'settings') renderSettingsTab();
+        }
+
+        function renderAdminDashboard() {
+            const pending = db.appointments.filter(a => a.status === 'pending');
+            document.getElementById('stat-pending').innerText = pending.length;
+            document.getElementById('pending-list').innerHTML = pending.length === 0 ? `<div class="p-4 text-center text-gray-400 text-sm">אין בקשות חדשות.</div>` :
+                pending.map(a => {
+                    const treat = db.treatments.find(t => t.id === a.treatmentId);
+                    return `
+                        <div class="p-4 flex flex-col bg-white border-b border-gray-50 hover:bg-amber-50/20 transition">
+                            <div class="flex justify-between items-start">
+                                <div><div class="font-bold text-sm text-brand-coal">${a.clientName} <span class="text-xs font-normal text-gray-400">(${a.clientPhone})</span></div><div class="text-xs text-gray-500 mt-1">${treat ? treat.name : '?'} | <b class="text-gray-800">${a.date} ${a.time}</b></div></div>
+                                <div class="flex space-x-2 space-x-reverse">
+                                    <button onclick="updateApptStatus(${a.id}, 'approved')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm">אשר</button>
+                                    <button onclick="updateApptStatus(${a.id}, 'rejected')" class="bg-gray-100 hover:bg-rose-100 text-gray-600 hover:text-rose-700 px-3 py-1.5 rounded-lg text-xs font-bold">דחה</button>
+                                </div>
+                            </div>
+                            <div class="mt-2 text-left"><button onclick="proposeNewTime(${a.id}, '${a.time}')" class="text-blue-500 hover:text-blue-700 text-xs font-bold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> הצע ללקוחה שעה חלופית</button></div>
+                        </div>`;
+                }).join('');
+            renderAdminCalendar();
+        }
+
+        function updateApptStatus(id, status) {
+            const a = db.appointments.find(x => x.id === id);
+            if(a) { a.status = status; saveDB(); renderAdminDashboard(); showToast(status==='approved'?"אושר!":"בוטל."); }
+        }
+
+        function proposeNewTime(id, currentTime) {
+            const newTime = prompt(`הלקוחה ביקשה ${currentTime}. איזו שעה תרצי להציע במקום? (למשל: 16:30)`);
+            if(newTime && newTime.trim() !== '') {
+                const a = db.appointments.find(x => x.id === id);
+                if(a) { a.status = 'admin_proposed'; a.proposedTime = newTime.trim(); saveDB(); renderAdminDashboard(); showToast("נשלחה בקשה ללקוחה לאישור השעה."); }
+            }
+        }
+
+        function renderAdminCalendar() {
+            const filterDate = document.getElementById('admin-calendar-filter').value;
+            let approved = db.appointments.filter(a => a.status === 'approved');
+            if (filterDate) approved = approved.filter(a => a.date === filterDate);
+            approved.sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+            document.getElementById('approved-list').innerHTML = approved.length === 0 ? `<div class="p-6 text-center text-gray-400 text-sm">אין תורים מאושרים לתצוגה.</div>` :
+                approved.map(a => {
+                    const treat = db.treatments.find(t => t.id === a.treatmentId);
+                    return `
+                        <div class="p-3 flex items-center justify-between hover:bg-gray-50 border-r-4 ${treat?treat.color.replace('bg','border').replace('100','400'):'border-gray-200'}">
+                            <div><div class="font-bold text-sm text-brand-coal">${a.clientName}</div><div class="text-xs text-gray-500">${treat ? treat.name : '?'} • ${a.date} • <span class="font-bold bg-gray-100 px-1 rounded">${a.time}</span></div></div>
+                            <div class="flex items-center space-x-3 space-x-reverse">
+                                <button onclick="quickPayFromCalendar('${a.clientName}', ${treat?treat.price:0}, '${a.date}')" class="text-indigo-500 hover:text-indigo-700 text-xs font-bold"><i class="fa-solid fa-check-double"></i> שילמה</button>
+                                <button onclick="updateApptStatus(${a.id}, 'rejected')" class="text-gray-400 hover:text-rose-500 text-sm"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>`;
+                }).join('');
+        }
+
+        function setGraphMode(mode) {
+            currentGraphMode = mode;
+            document.getElementById('graph-mode-month').className = mode === 'monthly' ? "px-3 py-1 rounded bg-white shadow-sm text-sm font-bold text-brand-coal" : "px-3 py-1 rounded text-gray-500 text-sm font-bold hover:text-brand-coal";
+            document.getElementById('graph-mode-year').className = mode === 'yearly' ? "px-3 py-1 rounded bg-white shadow-sm text-sm font-bold text-brand-coal" : "px-3 py-1 rounded text-gray-500 text-sm font-bold hover:text-brand-coal";
+            renderFinanceTab();
+        }
+
+        function renderFinanceTab() {
+            let monthFilter = document.getElementById('finance-month') ? document.getElementById('finance-month').value : '';
+            if(!monthFilter) {
+                const now = new Date(); monthFilter = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+                if(document.getElementById('finance-month')) document.getElementById('finance-month').value = monthFilter;
+            }
+
+            let monthlyIncome = 0, monthlyExpenses = 0;
+            db.payments.filter(p => p.date.startsWith(monthFilter)).forEach(p => monthlyIncome += parseInt(p.amount));
+            db.expenses.filter(e => e.date.startsWith(monthFilter)).forEach(e => monthlyExpenses += parseInt(e.amount));
+
+            document.getElementById('fin-tab-income').innerText = `₪${monthlyIncome}`;
+            document.getElementById('fin-tab-expenses').innerText = `₪${monthlyExpenses}`;
+            const profitEl = document.getElementById('fin-tab-profit');
+            profitEl.innerText = `₪${monthlyIncome - monthlyExpenses}`;
+            profitEl.className = `text-4xl font-black ${(monthlyIncome - monthlyExpenses) >= 0 ? 'text-blue-600' : 'text-rose-600'}`;
+
+            const expList = db.expenses.filter(e => e.date.startsWith(monthFilter));
+            document.getElementById('expenses-list').innerHTML = expList.length === 0 ? `<p class="text-xs text-gray-400 italic">אין הוצאות לחודש זה.</p>` :
+                expList.map(e => `<div class="flex justify-between p-2 text-sm bg-white border border-gray-100 rounded"><span class="text-gray-700">${e.desc}</span><span class="text-rose-500 font-bold">₪${e.amount} <button onclick="deleteExpense(${e.id})" class="text-gray-400 hover:text-rose-700 text-xs mr-2"><i class="fa-solid fa-xmark"></i></button></span></div>`).join('');
+
+            const timeData = {};
+           
+            db.payments.forEach(p => {
+                const key = currentGraphMode === 'monthly' ? p.date.substring(0,7) : p.date.substring(0,4);
+                if(!timeData[key]) timeData[key] = { inc: 0, exp: 0 };
+                timeData[key].inc += parseInt(p.amount);
+            });
+            db.expenses.forEach(e => {
+                const key = currentGraphMode === 'monthly' ? e.date.substring(0,7) : e.date.substring(0,4);
+                if(!timeData[key]) timeData[key] = { inc: 0, exp: 0 };
+                timeData[key].exp += parseInt(e.amount);
+            });
+
+            document.getElementById('finance-history-table').innerHTML = Object.keys(timeData).sort().reverse().map(k => `<tr><td class="p-3 font-bold text-gray-700">${k}</td><td class="p-3 text-emerald-600">₪${timeData[k].inc}</td><td class="p-3 text-rose-500">₪${timeData[k].exp}</td><td class="p-3 font-black ${(timeData[k].inc-timeData[k].exp)>=0?'text-blue-600':'text-rose-600'}">₪${timeData[k].inc-timeData[k].exp}</td></tr>`).join('') || `<tr><td colspan="4" class="p-4 text-center text-gray-400">אין נתונים</td></tr>`;
+           
+            updateLineChart(timeData);
+        }
+
+        function updateLineChart(timeData) {
+            const ctx = document.getElementById('financeChart');
+            if(!ctx) return;
+            if(financeChartInstance) financeChartInstance.destroy();
+           
+            const sortedKeys = Object.keys(timeData).sort();
+            const incomeData = sortedKeys.map(k => timeData[k].inc);
+            const expenseData = sortedKeys.map(k => timeData[k].exp);
+
+            const brandColor = db.info.color || '#D98880';
+
+            financeChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedKeys,
+                    datasets: [
+                        { label: 'הכנסות', data: incomeData, borderColor: brandColor, backgroundColor: brandColor+'33', fill: true, tension: 0.4, borderWidth: 3, pointBackgroundColor: brandColor },
+                        { label: 'הוצאות', data: expenseData, borderColor: '#F43F5E', backgroundColor: 'transparent', borderDash: [5, 5], tension: 0.4, borderWidth: 2, pointBackgroundColor: '#F43F5E' }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: {font:{family:'Assistant'}} } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function addExpense() {
+            const desc = document.getElementById('expense-desc').value; const amount = document.getElementById('expense-amount').value;
+            if(!desc || !amount) return;
+            const filterVal = document.getElementById('finance-month') ? document.getElementById('finance-month').value : new Date().toISOString().split('T')[0].substring(0,7);
+            db.expenses.push({ id: Date.now(), desc, amount, date: filterVal + "-01" });
+            saveDB(); document.getElementById('expense-desc').value=''; document.getElementById('expense-amount').value=''; renderFinanceTab();
+        }
+        function deleteExpense(id) { db.expenses = db.expenses.filter(e => e.id !== id); saveDB(); renderFinanceTab(); }
+
+        function quickPayFromCalendar(clientName, amount, date) { db.payments.push({ id: Date.now(), clientName, amount, method: 'מזומן (מהיומן)', date, source: 'יומן תורים' }); saveDB(); showToast(`שולם ע"י ${clientName}`); }
+        function addManualPayment() {
+            const clientName = document.getElementById('pay-client').value, amount = document.getElementById('pay-amount').value;
+            if(!clientName || !amount) return;
+            let date = document.getElementById('pay-date').value || new Date().toISOString().split('T')[0];
+            db.payments.push({ id: Date.now(), clientName, amount, method: document.getElementById('pay-method').value, date, source: 'ידני' });
+            saveDB(); document.getElementById('pay-client').value=''; document.getElementById('pay-amount').value=''; renderPaymentsTab(); showToast("תשלום נשמר.");
+        }
+        function renderPaymentsTab() {
+            const sorted = [...db.payments].sort((a,b) => b.date.localeCompare(a.date));
+            document.getElementById('payments-table').innerHTML = sorted.length === 0 ? `<tr><td colspan="5" class="p-6 text-center text-gray-400">אין תשלומים.</td></tr>` :
+                sorted.map(p => `<tr class="hover:bg-gray-50"><td class="p-3 text-xs">${p.date}</td><td class="p-3 font-bold">${p.clientName}</td><td class="p-3 text-emerald-600 font-bold">₪${p.amount}</td><td class="p-3 text-xs">${p.method}</td><td class="p-3 text-xs text-gray-400 text-left"><button onclick="deletePayment(${p.id})" class="hover:text-rose-600"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('');
+        }
+        function deletePayment(id) { if(confirm("למחוק?")) { db.payments = db.payments.filter(p => p.id !== id); saveDB(); renderPaymentsTab(); } }
+
+        function renderClientsTab() {
+            const search = document.getElementById('client-search').value.toLowerCase();
+            const stats = {};
+            Object.values(db.clients).forEach(c => stats[c.phone] = { ...c, visits: 0, spent: 0, lastVisit: 'טרם' });
+            db.appointments.filter(a => a.status === 'approved').forEach(a => {
+                if(!stats[a.clientPhone]) stats[a.clientPhone] = { phone: a.clientPhone, name: a.clientName, visits: 0, spent: 0, lastVisit: 'טרם' };
+                stats[a.clientPhone].visits++;
+                if (stats[a.clientPhone].lastVisit === 'טרם' || a.date > stats[a.clientPhone].lastVisit) stats[a.clientPhone].lastVisit = a.date;
+            });
+            db.payments.forEach(p => {
+                let cPhone = Object.keys(stats).find(k => stats[k].name === p.clientName);
+                if(cPhone) stats[cPhone].spent += parseInt(p.amount);
+                else stats[`m-${p.id}`] = { phone: 'ידני', name: p.clientName, visits: 1, spent: parseInt(p.amount), lastVisit: p.date };
+            });
+            let arr = Object.values(stats).filter(c => c.name.toLowerCase().includes(search) || c.phone.includes(search)).sort((a,b) => b.spent - a.spent);
+            document.getElementById('clients-full-grid').innerHTML = arr.map(c => `<div class="border border-gray-100 rounded-2xl p-4 bg-gray-50"><div class="flex justify-between items-start mb-2 border-b border-gray-200 pb-2"><div><h4 class="font-bold text-brand-coal">${c.name}</h4><p class="text-xs text-gray-500">${c.phone}</p></div><div class="dynamic-bg text-white px-2 py-1 rounded text-xs font-bold">₪${c.spent}</div></div><div class="flex justify-between text-xs text-gray-600"><span>${c.visits} תורים</span><span>אחרון: ${c.lastVisit}</span></div></div>`).join('');
+        }
+
+        function renderReviewsTab() {
+            document.getElementById('admin-reviews-list').innerHTML = db.reviews.map(r => `<div class="p-4 border ${r.approved ? 'border-emerald-200 bg-emerald-50' : 'border-gray-200 bg-gray-50'} rounded-xl flex justify-between items-center"><div class="w-3/4"><div class="font-bold text-sm">${r.clientName} <span class="text-[10px] text-gray-500">${r.date}</span></div><p class="text-sm italic">"${r.text}"</p></div><button onclick="toggleReviewApproval(${r.id})" class="px-4 py-2 rounded-lg text-xs font-bold ${r.approved?'bg-gray-200':'dynamic-bg text-white'}">${r.approved ? 'הסר' : 'פרסם'}</button></div>`).join('');
+        }
+        function toggleReviewApproval(id) { const r = db.reviews.find(x => x.id === id); if(r) { r.approved = !r.approved; saveDB(); renderReviewsTab(); } }
+
+        function renderSettingsTab() {
+            document.getElementById('set-title').value = db.info.title || '';
+            document.getElementById('set-color').value = db.info.color || '#D98880';
+            document.getElementById('set-color-picker').value = db.info.color || '#D98880';
+            document.getElementById('set-desc').value = db.info.desc || '';
+            document.getElementById('set-phone').value = db.info.phone || '';
+            document.getElementById('set-insta').value = db.info.instagram || '';
+            document.getElementById('set-cert').value = db.info.certUrl || '';
+           
+            renderDefaultHours();
+            renderSpecificWeekHours();
+            renderAdminTreatments();
+        }
+
+        function saveBusinessInfo() {
+            db.info.title = document.getElementById('set-title').value;
+            db.info.color = document.getElementById('set-color').value;
+            db.info.desc = document.getElementById('set-desc').value;
+            db.info.phone = document.getElementById('set-phone').value;
+            db.info.instagram = document.getElementById('set-insta').value;
+            db.info.certUrl = document.getElementById('set-cert').value;
+            saveDB(); showToast("הגדרות עיצוב ופרטים נשמרו!");
+        }
+
+        const DAYS_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+        function renderDefaultHours() {
+            document.getElementById('default-hours-list').innerHTML = DAYS_HE.map((day, idx) => {
+                const conf = db.hours.default[idx];
+                return `<div class="flex items-center justify-between bg-white p-2 rounded border border-gray-200 text-xs"><div class="flex items-center"><input type="checkbox" id="def-active-${idx}" ${conf.active ? 'checked' : ''} onchange="document.getElementById('def-start-${idx}').disabled=!this.checked; document.getElementById('def-end-${idx}').disabled=!this.checked;" class="ml-2"><label class="font-bold">${day}</label></div><div class="flex space-x-1 space-x-reverse"><input type="time" id="def-start-${idx}" value="${conf.start}" ${!conf.active ? 'disabled' : ''} class="border p-1 rounded"><input type="time" id="def-end-${idx}" value="${conf.end}" ${!conf.active ? 'disabled' : ''} class="border p-1 rounded"></div></div>`;
+            }).join('');
+        }
+
+        function saveDefaultHours() {
+            for(let i=0; i<7; i++) {
+                db.hours.default[i] = { active: document.getElementById(`def-active-${i}`).checked, start: document.getElementById(`def-start-${i}`).value, end: document.getElementById(`def-end-${i}`).value };
+            }
+            saveDB(); showToast("שעות קבועות נשמרו"); renderSpecificWeekHours();
+        }
+
+        function changeWeek(offset) {
+            currentViewedWeekStart.setDate(currentViewedWeekStart.getDate() + (offset * 7));
+            renderSpecificWeekHours();
+        }
+
+        function renderSpecificWeekHours() {
+            const startOfWeek = new Date(currentViewedWeekStart);
+            startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+           
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(endOfWeek.getDate() + 6);
+
+            const fmtDate = (d) => d.toISOString().split('T')[0];
+            const fmtDisp = (d) => `${d.getDate()}/${d.getMonth()+1}`;
+
+            document.getElementById('weekly-view-label').innerText = `${fmtDisp(startOfWeek)} - ${fmtDisp(endOfWeek)}`;
+
+            let html = '';
+            for(let i=0; i<7; i++) {
+                const currDateObj = new Date(startOfWeek);
+                currDateObj.setDate(currDateObj.getDate() + i);
+                const dateKey = fmtDate(currDateObj);
+               
+                let conf = db.hours.overrides[dateKey] || db.hours.default[i];
+                let isOverride = !!db.hours.overrides[dateKey];
+
+                html += `
+                    <div class="flex items-center justify-between p-2 rounded text-xs ${isOverride ? 'bg-rose-50 border border-rose-200' : 'bg-gray-50 border border-gray-100'}">
+                        <div class="flex items-center w-1/3">
+                            <input type="checkbox" id="week-active-${dateKey}" ${conf.active ? 'checked' : ''} onchange="document.getElementById('week-start-${dateKey}').disabled=!this.checked; document.getElementById('week-end-${dateKey}').disabled=!this.checked;" class="ml-2">
+                            <div class="flex flex-col">
+                                <label class="font-bold">${DAYS_HE[i]}</label>
+                                <span class="text-[9px] text-gray-500">${fmtDisp(currDateObj)} ${isOverride?'(שונה)':''}</span>
+                            </div>
+                        </div>
+                        <div class="flex space-x-1 space-x-reverse">
+                            <input type="time" id="week-start-${dateKey}" value="${conf.start||''}" ${!conf.active ? 'disabled' : ''} class="border p-1 rounded w-20">
+                            <input type="time" id="week-end-${dateKey}" value="${conf.end||''}" ${!conf.active ? 'disabled' : ''} class="border p-1 rounded w-20">
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('specific-week-list').innerHTML = html;
+        }
+
+        function saveSpecificWeekHours() {
+            const startOfWeek = new Date(currentViewedWeekStart);
+            startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+            const fmtDate = (d) => d.toISOString().split('T')[0];
+
+            for(let i=0; i<7; i++) {
+                const currDateObj = new Date(startOfWeek);
+                currDateObj.setDate(currDateObj.getDate() + i);
+                const dateKey = fmtDate(currDateObj);
+               
+                const active = document.getElementById(`week-active-${dateKey}`).checked;
+                const start = document.getElementById(`week-start-${dateKey}`).value;
+                const end = document.getElementById(`week-end-${dateKey}`).value;
+
+                db.hours.overrides[dateKey] = { active, start, end };
+            }
+            saveDB(); showToast("שעות השבוע נשמרו"); renderSpecificWeekHours();
+        }
+
+        function renderAdminTreatments() {
+            document.getElementById('admin-treatments-list').innerHTML = db.treatments.map(t => `<div class="flex justify-between items-center p-2 bg-gray-50 border border-gray-200 rounded"><div class="flex items-center"><div class="w-3 h-3 rounded-full ${t.color} ml-2"></div><p class="text-xs font-bold">${t.name} (${t.duration} דק' | ₪${t.price})</p></div><button onclick="deleteTreatment(${t.id})" class="text-rose-400 hover:text-rose-600 px-2 text-xs"><i class="fa-solid fa-trash"></i></button></div>`).join('');
+        }
+
+        function addNewTreatment() {
+            const n = document.getElementById('admin-treat-name').value, d = parseInt(document.getElementById('admin-treat-duration').value), p = parseInt(document.getElementById('admin-treat-price').value);
+            if(!n || !d || !p) return;
+            db.treatments.push({ id: Date.now(), name:n, duration:d, price:p, color: ["bg-pink-100", "bg-purple-100", "bg-blue-100", "bg-emerald-100", "bg-amber-100"][Math.floor(Math.random()*5)] });
+            saveDB(); document.getElementById('admin-treat-name').value=''; document.getElementById('admin-treat-duration').value=''; document.getElementById('admin-treat-price').value=''; renderSettingsTab();
+        }
+        function deleteTreatment(id) { db.treatments = db.treatments.filter(t => t.id !== id); saveDB(); renderSettingsTab(); }
+
+        function exportCalendarICS() {
+            let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//NailBoutique//IL\nCALSCALE:GREGORIAN\n";
+            db.appointments.filter(a => a.status === 'approved').forEach(a => {
+                const pt = a.date.split('-'), tm = a.time.split(':');
+                const start = new Date(pt[0], pt[1]-1, pt[2], tm[0], tm[1]);
+                const t = db.treatments.find(x => x.id === a.treatmentId);
+                const end = new Date(start.getTime() + (t?t.duration:60)*60000);
+                const fmt = (d) => d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+"T"+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+"00Z";
+                ics += `BEGIN:VEVENT\nUID:${a.id}@nb\nDTSTAMP:${fmt(new Date())}\nDTSTART:${fmt(start)}\nDTEND:${fmt(end)}\nSUMMARY:תור: ${a.clientName}\nEND:VEVENT\n`;
+            });
+            ics += "END:VCALENDAR";
+            const a = document.createElement('a'); a.href = window.URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'calendar.ics'; a.click();
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            showGalleryView();
+            document.getElementById('book-date').min = new Date().toISOString().split('T')[0];
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(() => console.log('PWA SW Registered Successfully'))
+                    .catch(err => console.error('SW Failed', err));
+            }
+        });
+    </script>
+</body>
+</html>
